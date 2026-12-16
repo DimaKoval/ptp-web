@@ -1,9 +1,15 @@
-// PTP Share viewer: finds the host through public Nostr relays (encrypted,
+// PTP Share viewer: finds the host through Nostr relays (encrypted,
 // ephemeral messages) and then receives the stream directly over WebRTC.
 import { schnorr } from './vendor/schnorr.js';
 
 const KIND = 25050;
+// Our own relay (github.com/DimaKoval/ptp-nostr-relay) plus public ones.
+// Must match DEFAULT_RELAYS in the host: hosts on defaults leave relays out
+// of the link. `{room}` is replaced with the room topic, so each room gets
+// its own relay server near the host.
+const ROOM_PLACEHOLDER = '{room}';
 const DEFAULT_RELAYS = [
+  'wss://ptp-nostr-relay.unig-dk.workers.dev/r/{room}',
   'wss://relay.damus.io',
   'wss://nos.lol',
   'wss://relay.primal.net',
@@ -239,7 +245,7 @@ class ViewerSession {
     this.topic = topic;
     this.key = key;
     this.relays = new Relays(
-      this.link.relays,
+      this.link.relays.map((u) => u.replaceAll(ROOM_PLACEHOLDER, topic)),
       { kinds: [KIND], '#t': [topic], '#p': [this.pk] },
       (ev) => this.onEvent(ev),
     );

@@ -12,7 +12,9 @@ Live at **https://dimakoval.github.io/ptp-web/**.
 - The host sends a link like `https://dimakoval.github.io/ptp-web/#k=…&r=…`.
 - The part after `#` holds the room secret. Browsers never send it to any
   server, including GitHub.
-- The page finds the host through public Nostr relays. Messages are encrypted
+- The page finds the host through Nostr relays: our own
+  ([ptp-nostr-relay](https://github.com/DimaKoval/ptp-nostr-relay)) plus
+  public ones, or the list in the link's `r=` parameter. Messages are encrypted
   with AES-256-GCM using a key derived from the room secret, so the relays
   only see ciphertext.
 - Video (H.264) and audio (Opus) then flow directly from the host to the
